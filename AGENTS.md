@@ -1,5 +1,9 @@
 # Development Rules
 
+## Pi 学习分支
+
+在这个分支带课时，先读[课程大纲](course/README.md)和[学习进度](course/PROGRESS.md)，从「下次从这里继续」接上。默认用中文按 ELI5 讲，一次一个概念，先用具体例子，再读几行真实代码。学习者要求深入时，再展开原理。老师负责选题和顺序，每课结束时更新进度，并为通过的关卡留下学习者自己的作答或作品证据。
+
 ## Conversational Style
 
 - Keep answers short and concise
