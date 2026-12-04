@@ -59,7 +59,7 @@ Pi 是一个 agent harness，仓库里有同一问题的两套答案：进程内
 
 1. **先解析再执行**：整份文件的语法检查早于第一行执行，`SyntaxError` 一行都不打印。[讲义](01-01-parse-first.md) · [例子](examples/01-01-parse/)
 2. **模块只求值一次**：后导入的文件拿到同一份模块状态，这是第 1 章 Part 7 的原因。[讲义](02-01-modules.md)
-3. **Node 怎样找到文件**：`.mjs` 与 `"type"`、相对导入要写扩展名、裸导入去 `node_modules` 找。Node 直接运行 `.ts` 时只删掉类型，不做检查。
+3. **Node 怎样找到文件**：`.mjs` 与 `"type"`、相对导入要写扩展名、裸导入去 `node_modules` 和 `"exports"` 找（含 `--conditions=source`）。Node 直接运行 `.ts` 时只删掉类型，不做检查。[讲义](02-03-module-resolution.md)
 
 ## 第 3 章 · 语言规则
 

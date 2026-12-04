@@ -2,15 +2,34 @@
 
 ## 下次从这里继续
 
-**从第 2 章 Part 1（先解析再执行）开始**：[讲义](01-01-parse-first.md) · [例子](examples/01-01-parse/) · [课程大纲](README.md#第-2-章--运行机制)。
+**先用两题确认第 2 章 Part 3（Node 怎样找到文件），随后进入第 3 章 Part 1（值与引用）**：[讲义](02-03-module-resolution.md) · [课程大纲](README.md#第-3-章--语言规则)。
 
-第 1 章（语法，Part 1–8）已全部通过。下次直接进入第 2 章（运行机制）。
+第 2 章 Part 1、Part 2 已通过；Part 3 讲义与答案已写完，待下次回顾确认「原生 Node ESM 相对导入不可省后缀」和「Node 直接跑 `.ts` 只做类型擦除不做检查」后，即进入第 3 章（语言规则）。
 
 ## 2026-12-03
 
 用过[第一章的仓库总览讲义](01-repository.md)。讲过 Coding Agent、TUI、Agent Core、AI 的分工，以及 Durable 的用途。尚未记录学习者独立定位模块的练习。
 
 ## 2026-12-04
+
+**第 2 章 Part 3 已讲完，待两题收尾确认**（[讲义](02-03-module-resolution.md)）。
+
+- **讲过的内容**：三类导入路径（`node:`、相对导入写全后缀、裸导入查 `node_modules` 与 `"exports"` / `--conditions=source`）、`.mjs`/`.cjs`/`.js` 的 `"type"` 规则、Node 直接运行 `.ts` 只做类型擦除（不检查类型、不支持 `enum`）。
+- **学习者独立完成的证据**：
+  - 独立判断裸导入走 `package.json` 映射，以及跨文件静态导入时先解析依赖树再执行、死分支语法错会拦住入口首行打印。
+  - 待确认：相对导入省略扩展名会抛 `ERR_MODULE_NOT_FOUND`，以及 `node` 跑 `.ts` 不报传参类型错。
+
+**第 2 章 Part 2 已通过**（[讲义](02-01-modules.md)）。
+
+- **讲过的内容**：模块只求值一次（顶层状态进程内共享）、ES 模块活绑定（导出模块改值导入方立即可见，导入绑定本身只读不能重赋值）、模块级全局变量在多会话场景下的串号问题与 `keys.ts` 对照。
+- **学习者独立完成的证据**：
+  - 独立预测 `api.mjs` 输出为 `1 2 3`、导出变量 `inc()` 后导入方读到 `1`、以及按会话创建计数隔离多会话；课堂补充确认了 ESM 导入绑定只读（在导入方写 `id = 99` 会抛 `TypeError: Assignment to constant variable.`）。
+
+**第 2 章 Part 1 已通过**（[讲义](01-01-parse-first.md)）。
+
+- **讲过的内容**：V8 先解析整份文件及静态 `import` 依赖树再逐行执行、`SyntaxError`（含死分支与早期重复声明错误）零输出拦截、运行期 `ReferenceError`/`TypeError`、动态 `import()` 延后到运行期、`node --check`。
+- **学习者独立完成的证据**：
+  - 独立判断 `if (false)` 内语法错误抛 `SyntaxError`、未定义函数抛 `ReferenceError`、静态导入语法错误文件时不打印入口第一行。
 
 **第 1 章 Part 8 已通过（第 1 章语法结业）**（[讲义](01-08-read-pi-code.md)）。
 
