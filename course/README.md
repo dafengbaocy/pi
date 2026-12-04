@@ -42,14 +42,14 @@ Pi 是一个 agent harness，仓库里有同一问题的两套答案：进程内
 
 交付：读懂开场例子 [conversation.mjs](examples/00-01-offline/conversation.mjs) 的每一行，并能改它。
 
-1. **变量与赋值**（`let`、`const`、`+=`、模板字符串）：例子的第 4、7、14 行。`const` 绑定的名字不能重新赋值，名字指向的数组仍能 `push`。
-2. **对象与数组**：例子的第 14 到 25 行。用对象字面量造一条消息，用 `push` 追加，用 `.role` 读字段，用 `.length` 数长度。
-3. **控制流**（`if`、`for...of`、`break`、`&&`、`||`、`??`）：例子的第 9 到 11 行。让 `send` 只打印 `user` 和 `toolResult`。
-4. **函数**（声明、参数、返回值、箭头函数）：例子的第 6 行。让 `send` 返回请求序号。
-5. **数组方法**（`map`、`filter`、`find`、`join`、`slice`）：不用循环，把历史拼成一行 `system|user|assistant`。
-6. **解构与展开**：从一条消息里取出 `role`，复制一条消息并改掉 `role`。
-7. **模块**（`import`、`export`）：把 `send` 挪到另一个文件。两个文件导入同一个取号模块，拿到的是同一份计数。[讲义](02-01-modules.md) · [例子](examples/02-01-modules/)
-8. **读一段没见过的代码**：Durable 例子 `13-chat.ts` 的后 15 行，不带类型部分。综合验收。
+1. **变量、基础类型与相等判断**（`const`/`let`/`var`、TDZ、`number` 与 `undefined`/`null`、`===` 与真值表）：只讲 JS 和 Java/Go/Python 不同的规则，不重复通用基础。[讲义](01-01-variables.md)
+2. **对象与数组**：属性简写与计算属性名、`.` vs `[]`、可选链 `?.`、`Object.hasOwn`、`Array.isArray`、负索引陷阱、`slice` vs `splice`、JSON 对 `undefined` 的处理。[讲义](01-02-objects-arrays.md)
+3. **控制流与逻辑运算**（`for...of` vs `for...in`、`switch` 作用域、`&&`/`||`/`??` 与 `??=`）：只讲 JS 特有行为与默认值的假值坑。[讲义](01-03-control-flow.md)
+4. **函数**（函数声明与箭头函数、返回对象加括号、默认参数仅触发 `undefined`、剩余参数 `...rest`、函数作为值传递）：只讲 JS 特有规则，回调承接 Part 5。[讲义](01-04-functions.md)
+5. **数组方法**（`map`、`filter`、`find`/`findIndex`、`join`、`sort` 字典序与原地修改陷阱、`toSorted`、`reduce`）：只讲 JS 返回值与踩坑规则。[讲义](01-05-array-methods.md)
+6. **解构与展开**（对象解构重命名与默认值、`= {}` 参数兜底、数组按位解构、`...` 展开覆盖顺序与浅拷贝边界）。[讲义](01-06-destructuring-spread.md)
+7. **模块语法**（具名/默认/命名空间/重导出、`as` 重命名、相对路径 vs 裸导入、CommonJS 识别）：语法收尾，运行机制见第 2 章 Part 2。[讲义](01-07-modules.md) · [例子](examples/02-01-modules/)
+8. **读一段没见过的代码**：Durable 例子 `13-chat.ts` 的后 15 行，不带类型部分。综合验收。[讲义](01-08-read-pi-code.md)
 
 第 1 章的实际 Part 数在写讲义时定，上表是起点；已经会的用一道题确认后跳过。
 
