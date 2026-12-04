@@ -1,48 +1,30 @@
-# 第二章 · JavaScript / Part 1 · 两个文件，一份计数
+# 1.2.1 · 两个文件，一份计数
+
+这一课属于[第 1 章 1.2「模块图：加载、链接、求值」](README.md#12-模块图加载链接求值)。它讲两条规则：模块只求值一次，导入拿到的是活绑定。后面再补链接顺序、循环依赖和 Node 怎样找到文件。
 
 一个 Node 服务把处理请求和写审计日志拆在两个文件里。两个文件都导入 `nextId()`。请求处理器刚取过 1，审计日志接着取号，得到 1 还是 2？
 
-上一章见过 `cli.ts` 从另一个文件导入 `main`。这次给被导入的函数加上一点状态，让两种理解产生不同的输出。读完应当能画出这份状态放在哪里，并判断谁的下一次调用会改变它。
+函数调用本身不是重点。这里加的条件是：两个文件都调用 `nextId()`。读完应当能指出计数存在哪里，并预测每次调用会拿到几号。
 
 ## 先预测，再运行
 
-把下面三个文件放在同一目录。`.mjs` 让 Node 按 ES 模块的规则运行它们，无需安装依赖。
+例子已经放进仓库。为了看清谁持有计数，我把负责取号、写日志和发起调用的代码各放在一个文件里。
 
-**sequence.mjs**
+- `sequence.mjs` 保存 `id`，用 `export` 公开取号函数 `nextId()`。调用者通过这个函数改变计数。[取号模块](examples/02-01-modules/sequence.mjs)
+- `audit.mjs` 用 `import` 接入 `nextId()`，在 `writeAudit()` 运行时取一个号。[审计日志](examples/02-01-modules/audit.mjs)
+- `api.mjs` 是入口。它先自己取一次号，再调用 `writeAudit()`，最后自己再取一次。[入口](examples/02-01-modules/api.mjs)
 
-```js
-let id = 0;
+先猜三行各会打印几号，然后在仓库根目录运行。这个例子只需要 Node。
 
-export function nextId() {
-  id += 1;
-  return id;
-}
+```sh
+node course/examples/02-01-modules/api.mjs
 ```
 
-`export` 公开了 `nextId`。`id` 留在这个模块里，其他文件可以调用 `nextId()` 来改变它。
+命令里的路径指定入口。`.mjs` 告诉 Node 按 ES 模块的规则加载文件。每遇到一条 `import`，Node 就按里面的路径找到要加载的模块。比如 `./sequence.mjs` 里的 `./` 表示从写这条 `import` 的文件所在目录找。
 
-**audit.mjs**
+## 顺着调用看
 
-```js
-import { nextId } from "./sequence.mjs";
-
-export function writeAudit() {
-  console.log("audit", nextId());
-}
-```
-
-**api.mjs**
-
-```js
-import { nextId } from "./sequence.mjs";
-import { writeAudit } from "./audit.mjs";
-
-console.log("request", nextId());
-writeAudit();
-console.log("request", nextId());
-```
-
-先写下你预计的三个数，再运行 `node api.mjs`。从入口 `api.mjs` 出发，有两条路能走到取号函数：
+从入口出发，有两条路能走到取号函数。
 
 ```text
 api.mjs ──────────────────┐
@@ -58,7 +40,16 @@ api.mjs ──→ audit.mjs ────┘
 | 审计日志取号 | 1 | `audit 2` |
 | 请求处理器再次取号 | 2 | `request 3` |
 
-只改一个条件：把 `let id = 0` 移进 `nextId()` 的第一行。两个文件仍调用同一个函数，但现在每次进入函数都会执行初始化，三次取号都会得到 1。判断状态能活多久，要看**创建它的那行代码何时执行**。
+## 只改一行，再猜一次
+
+试着把 `let id = 0;` 从文件顶层移到 `nextId()` 函数体的开头。改完先猜三次取号的结果，再跑同一条命令验证。[修改计数初始化的位置](examples/02-01-modules/sequence.mjs#L1)
+
+<details>
+<summary>验证后看解释</summary>
+
+两个文件仍调用同一个函数。现在每次进入函数都会重新执行 `let id = 0;`，所以三次都拿到 1。判断计数能保留多久，先找**初始化它的那行代码何时执行**。
+
+</details>
 
 ## 对照 Pi 的一个实际用途
 
@@ -78,4 +69,15 @@ export function setKittyProtocolActive(active: boolean): void {
 
 现在需求变了：每个会话内部从 1 连续编号。同一个 Node 进程先收到甲的一条消息，再收到乙的一条，最后又收到甲的一条。
 
-这三条消息各该拿几号？沿用当前 `sequence.mjs` 会打印哪三个号？如果只让你决定一件事——**什么时候创建一份新的计数**——你会选哪个时刻？用自然语言回答就够了。下一 part 用函数参数和对象实现这个决定。
+这三条消息各该拿几号？如果沿用最初的模块计数，会拿到哪三个号？**什么时候应该创建一份新的计数？** 用自然语言回答就够了。第 2 章会用对象和闭包给每个会话保存一份状态。
+
+## 读者问答
+
+### `.mjs` 和 `.js` 的文件后缀有什么区别？
+
+两种文件里写的都是 JavaScript。后缀影响的是 Node 用哪套模块规则来加载文件。
+
+- `.mjs` 明确指定使用 ES 模块，也就是这节课用 `import` 和 `export` 的规则。
+- `.js` 先看从文件所在目录往上找到的最近一份 `package.json`。`"type": "module"` 指定 ES 模块，`"type": "commonjs"` 指定 CommonJS（常用 `require` 和 `module.exports`）。没有明确指定时，新版 Node 还会检查普通 `.js` 文件里有没有 `export` 等 ES 模块语法。
+
+比如在 Pi 仓库里，把 `sequence.mjs` 改名成 `sequence.js`，同时更新另外两个文件里的 `import` 路径，仍会按 ES 模块加载，因为仓库根目录已经写了 `"type": "module"`。课程例子用 `.mjs`，这样即使把三个文件单独放到空目录，也不用另外准备 `package.json`。[Pi 的 package.json](../package.json#L4)
